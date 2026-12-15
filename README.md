@@ -1,5 +1,8 @@
 # ios-agent-kit
 
+[![License: MIT](https://img.shields.io/github/license/MacSwarm/ios-agent-kit)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MacSwarm/ios-agent-kit)](https://github.com/MacSwarm/ios-agent-kit/releases)
+
 A skill and two templates that teach Claude Code and Codex to build, test, launch and screenshot iOS apps on a Mac with Xcode. They work on any Mac with Xcode: your own, a CI machine, or a [Macswarm](https://macswarm.com) Pod.
 
 | Path | What it is |
@@ -9,6 +12,10 @@ A skill and two templates that teach Claude Code and Codex to build, test, launc
 | [`templates/CLAUDE.md`](templates/CLAUDE.md) | One line, `@AGENTS.md`, so Claude Code reads the same file as Codex |
 
 ## Install
+
+```bash
+npx skills add macswarm/ios-agent-kit
+```
 
 ### Claude Code
 
@@ -26,7 +33,7 @@ cp -R skills/ios-build-and-test .claude/skills/
 
 ### Codex
 
-Codex loads skills from `.agents/skills` in the repository, or from `~/.agents/skills` for every repository ([Codex docs](https://developers.openai.com/codex/build-skills)).
+Codex loads skills from `.agents/skills` in the repository, or from `~/.agents/skills` for every repository ([Codex docs](https://learn.chatgpt.com/docs/build-skills)).
 
 ```bash
 mkdir -p .agents/skills
@@ -40,6 +47,13 @@ cp templates/AGENTS.md templates/CLAUDE.md /path/to/your-ios-repo/
 ```
 
 Fill in the brackets in `AGENTS.md` and commit both files.
+
+## Example prompts
+
+- Build the app for an iOS Simulator, run the unit tests that cover my change, and attach the `xcresult` summary to the PR.
+- Launch the app on a booted Simulator, open the onboarding screen I just changed, and attach a screenshot to the pull request.
+- The login button crashes on tap. Reproduce it on the Simulator, capture the process log, and open a PR with the failing stack and a screenshot of the screen before the crash.
+- After editing the settings UI, build, run the UI tests for that flow, then screenshot each changed screen in the order a user reaches them.
 
 ## What the skill expects
 
