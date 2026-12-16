@@ -10,6 +10,7 @@ A skill and two templates that teach Claude Code and Codex to build, test, launc
 | [`skills/ios-build-and-test/SKILL.md`](skills/ios-build-and-test/SKILL.md) | Steps and commands for the agent: find the scheme, pick a Simulator by UDID, build, test with a result bundle, launch, screenshot, report |
 | [`templates/AGENTS.md`](templates/AGENTS.md) | Instructions to commit at the root of an iOS repository: scheme, test plan, how to prove a change, how to work next to other agents on one Mac |
 | [`templates/CLAUDE.md`](templates/CLAUDE.md) | One line, `@AGENTS.md`, so Claude Code reads the same file as Codex |
+| [`examples/agents_api/sandboxes/macos/`](examples/agents_api/sandboxes/macos/) | Application-managed OpenAI Agents API example: run `codex exec-server` on a macOS host and build or test an iOS app through MobileBuildMCP (formerly XcodeBuildMCP) |
 
 ## Install
 
@@ -19,9 +20,17 @@ npx skills add macswarm/ios-agent-kit
 
 ### Claude Code
 
+Add the marketplace, then install the plugin (slash commands inside Claude Code):
+
 ```text
-/plugin marketplace add macswarm/ios-agent-kit
+/plugin marketplace add MacSwarm/ios-agent-kit
 /plugin install ios-agent-kit@macswarm
+```
+
+From a shell you can also validate the plugin folder before submitting it to the Claude plugin directory:
+
+```bash
+claude plugin validate --strict .
 ```
 
 Or copy the skill into a repository:
@@ -59,13 +68,13 @@ Fill in the brackets in `AGENTS.md` and commit both files.
 
 - macOS with Xcode and at least one iOS Simulator runtime.
 - A repository with an `.xcworkspace`, an `.xcodeproj` or a `Package.swift`.
-- Optional: an XcodeBuildMCP server. If one is connected the agent may use its tools; the evidence it reports is the same.
+- Optional: MobileBuildMCP (also published historically as XcodeBuildMCP). If one is connected the agent may use its tools; the evidence it reports is the same.
 
 The skill never installs Xcode, changes signing or erases Simulators. It writes derived data, result bundles and screenshots under `.build/`.
 
 ## Running it on Macswarm
 
-Macswarm Pods come with the Latest Xcode, iOS runtimes, pre-booted Simulators, XcodeBuildMCP, Claude Code and Codex, and run 2 to 3 agents at once in separate git worktrees. See the quickstarts for [Claude Code](https://macswarm.com/docs/quickstart-claude-code/) and [Codex](https://macswarm.com/docs/quickstart-codex/). The Free plan has 3 Pod-hours.
+Macswarm Pods come with the Latest Xcode, iOS runtimes, pre-booted Simulators, MobileBuildMCP, Claude Code and Codex, and run 2 to 3 agents at once in separate git worktrees. See the quickstarts for [Claude Code](https://macswarm.com/docs/quickstart-claude-code/) and [Codex](https://macswarm.com/docs/quickstart-codex/). The Free plan has 3 Pod-hours. Product site: [macswarm.com](https://macswarm.com).
 
 ## Contributing
 

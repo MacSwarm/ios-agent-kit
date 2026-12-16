@@ -7,8 +7,8 @@
     "email": "info@macswarm.com",
     "url": "https://macswarm.com"
   },
-  "homepage": "https://github.com/macswarm/ios-agent-kit",
-  "repository": "https://github.com/macswarm/ios-agent-kit",
+  "homepage": "https://macswarm.com",
+  "repository": "https://github.com/MacSwarm/ios-agent-kit",
   "license": "MIT",
   "keywords": ["ios", "xcode", "ios-simulator", "xcodebuild", "swift", "claude-code", "codex", "testing"]
 }
