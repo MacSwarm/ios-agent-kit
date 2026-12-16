@@ -1,18 +1,12 @@
-# macOS host sandbox
+# macOS sandbox
 
-Run an OpenAI Agents API session against a self-hosted environment on a
-macOS machine (for example a Mac mini you own). The application creates the
-session, starts `codex exec-server` on the Mac, and asks the agent to build
-or test an iOS app through MobileBuildMCP (the current package name for what
-was previously published as XcodeBuildMCP).
+[Run the application-managed example](application_managed/README.md) to start
+`codex exec-server` on a Mac, attach MobileBuildMCP over stdio, and ask the
+agent to build and test an iOS project.
 
-| Mode | Entry point |
-| --- | --- |
-| Application-managed | [`application_managed/README.md`](application_managed/README.md) |
+[MobileBuildMCP](https://github.com/getsentry/MobileBuildMCP) is the current
+name of XcodeBuildMCP. It provides Xcode build, test, and Simulator tools.
 
-Webhook-managed provisioning is not included here. See OpenAI's
-[sandbox lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle)
-guide if you need that mode.
-
-Any Mac with Xcode works. Hosted Macs are also available at
-[https://macswarm.com](https://macswarm.com).
+This example requires a Mac with Xcode. It does not include a webhook
+controller. Any Mac that meets the prerequisites works; hosted Macs are also
+available at [macswarm.com](https://macswarm.com).

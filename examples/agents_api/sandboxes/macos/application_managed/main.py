@@ -5,11 +5,10 @@
 # ]
 # ///
 
-"""Application-managed Agents API session on a local macOS host.
+"""Build and test an iOS project with an Agents API session on a Mac.
 
 Creates a self-hosted session, starts `codex exec-server` on this machine,
-exposes MobileBuildMCP to the agent over stdio, and asks it to work on an
-iOS project under WORKSPACE. Modeled on OpenAI cookbook sandbox examples.
+adds MobileBuildMCP as a stdio MCP server, and cleans up both resources.
 """
 
 from __future__ import annotations
@@ -24,7 +23,6 @@ from pathlib import Path
 
 from openai import AsyncOpenAI
 
-EXAMPLE_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL = "gpt-5.6-sol"
 DEFAULT_MCP_PACKAGE = "mobilebuildmcp@2.7.1"
 STREAM_TIMEOUT_SECONDS = 600.0
@@ -57,7 +55,7 @@ def _build_prompt(workspace: str) -> str:
         f"You are on macOS with Xcode. The iOS project is under `{workspace}`.\n"
         f"{scheme_line}"
         "Use the MobileBuildMCP tools to list simulators, build for an iOS "
-        "Simulator, and run the unit tests that cover a small smoke path. "
+        "Simulator, and run the project's tests. "
         "Report the scheme, simulator, build result, and test summary. "
         "Do not change signing settings."
     )
@@ -113,8 +111,6 @@ def start_exec_server(
         command,
         cwd=workspace,
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
         text=True,
     )
 
@@ -155,9 +151,6 @@ async def stream_turn(client: AsyncOpenAI, session_id: str, prompt: str) -> None
                 raise RuntimeError(event.error.message)
             if event.type == "agent.session.turn.output_text.delta":
                 print(event.delta, end="", flush=True)
-            elif event.type == "agent.session.turn.output_text.done":
-                if getattr(event, "text", None):
-                    print(event.text, flush=True)
     print()
 
 

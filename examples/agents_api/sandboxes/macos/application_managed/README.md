@@ -1,65 +1,62 @@
 # Application-managed macOS sandbox
 
 The application creates an Agents API session with a `self_hosted`
-environment, starts `codex exec-server` on this Mac, attaches MobileBuildMCP
-as an environment stdio MCP tool, and asks the agent to inspect, build, or
-test an iOS project under `WORKSPACE`.
-
-This mirrors the structure of OpenAI's cookbook sandbox examples under
-[`examples/agents_api/sandboxes`](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/sandboxes).
+environment, starts `codex exec-server` on the Mac, and adds MobileBuildMCP
+as a stdio MCP server that the executor starts. The agent builds the iOS
+project in `WORKSPACE` for an iOS Simulator, runs its tests, and reports the
+results. The script then stops the executor and deletes the session.
 
 ## Prerequisites
 
-Install and configure these on the Mac that will run the executor:
+On the Mac that runs the script:
 
-- macOS with Xcode and at least one iOS Simulator runtime
-- Node.js 18 or later (for `npx`)
-- Codex CLI (`npm install -g @openai/codex`, or the installers in the
-  [Codex README](https://github.com/openai/codex))
-- MobileBuildMCP reachable as `npx -y mobilebuildmcp@2.7.1 mcp`
-  ([MCP clients](https://github.com/getsentry/xcodebuildmcp.com/blob/main/app/docs/_content/clients.mdx);
-  the npm package `xcodebuildmcp` still exists and points at the same
-  product line)
-- An iOS project (`.xcworkspace`, `.xcodeproj`, or `Package.swift`) checked
-  out under `WORKSPACE`
-- `OPENAI_API_KEY` for application requests (`api.agents.read`,
-  `api.agents.write`, and `api.responses.write` as described in the
-  [self-hosted sandboxes](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted)
-  guide)
-- A separate restricted `OPENAI_EXECUTOR_API_KEY` (environment key) passed
-  into the executor as `CODEX_API_KEY`. Both keys must share the same owner,
-  organization, and project.
-
-Any Mac works. Hosted Macs are also available at
-[https://macswarm.com](https://macswarm.com).
+- macOS 14.5 or later, Xcode 16 or later, and at least one iOS Simulator
+  runtime ([MobileBuildMCP requirements](https://github.com/getsentry/MobileBuildMCP#requirements))
+- Node.js 18 or later, so the executor can start MobileBuildMCP with `npx`
+- The Codex CLI, installed as described in the
+  [self-hosted sandboxes guide](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted):
+  `npm install -g @openai/codex@alpha`
+- [uv](https://docs.astral.sh/uv/)
+- An iOS project (`.xcworkspace`, `.xcodeproj`, or `Package.swift`) on the
+  Mac
 
 ## Run
 
-From this repository root, on the Mac:
+Set `OPENAI_API_KEY` and a separate restricted `OPENAI_EXECUTOR_API_KEY`.
+Use keys with the same owner, organization, and project. The script passes only
+the executor key to `codex exec-server`, as `CODEX_API_KEY`.
+From this repository root:
 
 ```bash
-export OPENAI_API_KEY=...
-export OPENAI_EXECUTOR_API_KEY=...
-export WORKSPACE=/absolute/path/to/your-ios-repo
+export WORKSPACE=/absolute/path/to/your-ios-project
 uv run examples/agents_api/sandboxes/macos/application_managed/main.py
 ```
 
-Optional environment variables:
+Dependencies are declared inline. Optional environment variables:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `WORKSPACE` | current working directory | Absolute path the session uses as `workspace_directory` |
-| `IOS_SCHEME` | (empty) | Scheme name mentioned in the agent prompt when set |
-| `AGENT_MODEL` | `gpt-5.6-sol` | Model id for the session agent (same default as the cookbook E2B example) |
-| `MOBILEBUILDMCP_PACKAGE` | `mobilebuildmcp@2.7.1` | Exact npm package pin started over stdio |
+| `WORKSPACE` | Current directory | Project directory, used as the session's `workspace_directory` |
+| `IOS_SCHEME` | Discovered by the agent | Scheme to build and test |
+| `AGENT_MODEL` | `gpt-5.6-sol` | Model for the session agent |
+| `MOBILEBUILDMCP_PACKAGE` | `mobilebuildmcp@2.7.1` | Pinned npm package that the executor starts over stdio |
 
-The script starts `codex exec-server --remote <remote_url> --environment-id <id>`
-as a local subprocess, streams one turn, then stops the executor and deletes
-the session.
+The script allows ten minutes for the turn. It stops the executor and deletes
+the session when the turn ends or fails, and exits with status 0 when the
+session ends idle.
+
+The executor runs directly on the Mac, not in a container. Commands the agent
+runs have the same access as your macOS user, so use a separate user account or
+a Mac that holds no other sensitive data. This is a local development example,
+not a hardened sandbox.
+
+To manage compute through OpenAI webhooks, see the cookbook
+[webhook-managed examples](https://github.com/openai/openai-cookbook/blob/main/examples/agents_api/sandboxes/webhook_managed.md).
+Other sandbox providers are listed in the cookbook
+[sandboxes overview](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/sandboxes).
 
 ## References
 
 - [Self-hosted sandboxes](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted)
 - [MCP connections](https://developers.openai.com/api/docs/guides/agents-api/tools/mcp)
-- [OpenAI cookbook sandboxes](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/sandboxes)
-- [MobileBuildMCP / XcodeBuildMCP clients](https://github.com/getsentry/xcodebuildmcp.com/blob/main/app/docs/_content/clients.mdx)
+- [MobileBuildMCP](https://github.com/getsentry/MobileBuildMCP)

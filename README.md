@@ -12,6 +12,8 @@ A skill and two templates that teach Claude Code and Codex to build, test, launc
 | [`templates/CLAUDE.md`](templates/CLAUDE.md) | One line, `@AGENTS.md`, so Claude Code reads the same file as Codex |
 | [`examples/agents_api/sandboxes/macos/`](examples/agents_api/sandboxes/macos/) | Application-managed OpenAI Agents API example: run `codex exec-server` on a macOS host and build or test an iOS app through MobileBuildMCP (formerly XcodeBuildMCP) |
 
+The macOS sandbox example matches the version submitted upstream in [openai/openai-cookbook#3468](https://github.com/openai/openai-cookbook/pull/3468).
+
 ## Install
 
 ```bash
