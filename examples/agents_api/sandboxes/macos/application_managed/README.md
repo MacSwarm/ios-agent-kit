@@ -57,13 +57,6 @@ The script starts `codex exec-server --remote <remote_url> --environment-id <id>
 as a local subprocess, streams one turn, then stops the executor and deletes
 the session.
 
-## Not tested here
-
-This environment has no Mac, no Xcode, and no OpenAI Agents API credentials.
-The commands and fields below were checked against OpenAI docs, the Codex CLI
-help for `exec-server`, the cookbook sandbox examples, and MobileBuildMCP
-client docs. End-to-end execution on hardware was not run.
-
 ## References
 
 - [Self-hosted sandboxes](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted)
