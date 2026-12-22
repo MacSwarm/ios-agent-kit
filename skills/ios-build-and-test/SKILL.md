@@ -1,6 +1,8 @@
 ---
 name: ios-build-and-test
 description: Build, test, launch and screenshot an iOS app on a Mac with Xcode. Use when a task asks to compile an Xcode project or Swift package for iOS, run unit or UI tests on an iOS Simulator, reproduce a crash, check a screen visually, or attach Simulator screenshots and test results to a pull request. Works on a local Mac or a hosted Mac such as a Macswarm Pod.
+license: MIT
+compatibility: macOS with Xcode and at least one iOS Simulator runtime
 ---
 
 # Build and test iOS on a Mac
@@ -17,7 +19,7 @@ xcrun simctl list runtimes available
 
 If `xcodebuild` is missing, stop and report it. Do not install Xcode yourself.
 
-If an XcodeBuildMCP server is connected, you may use its build, test, launch and screenshot tools instead of the commands below. The steps and the evidence you collect stay the same.
+If a MobileBuildMCP (formerly XcodeBuildMCP) server is connected, you may use its build, test, launch and screenshot tools instead of the commands below. The steps and the evidence you collect stay the same.
 
 ## 2. Find the project, scheme and destination
 
@@ -28,13 +30,14 @@ xcrun simctl list devices available --json
 ```
 
 - Prefer the `.xcworkspace` when one exists (CocoaPods and multi-project setups need it).
+- For a standalone Swift package (`Package.swift` with no `.xcworkspace` or `.xcodeproj`), leave `CONTAINER` empty (`CONTAINER=""`) and run `xcodebuild` from the package directory without `-workspace` or `-project`.
 - Use the scheme named in the repository's `AGENTS.md` or `CLAUDE.md`. If none is named and there is more than one app scheme, ask before guessing.
 - Pick a Simulator by UDID, not by name, so the command does not depend on which device models are installed. Prefer one that is already `Booted`.
 
-Store the choices once for the session. Use one `CONTAINER` value for every `xcodebuild` call: either `-workspace` or `-project`, not both.
+Store the choices once for the session. Use one `CONTAINER` value for every `xcodebuild` call: either `-workspace` or `-project`, not both. For a standalone Swift package, use an empty `CONTAINER`.
 
 ```bash
-CONTAINER="-workspace App.xcworkspace"   # or CONTAINER="-project App.xcodeproj"
+CONTAINER="-workspace App.xcworkspace"   # or CONTAINER="-project App.xcodeproj", or CONTAINER="" for Package.swift only
 SCHEME="App"
 UDID="<udid from simctl>"
 DEST="platform=iOS Simulator,id=$UDID"
@@ -73,6 +76,8 @@ xcrun xcresulttool get object --path .build/Results.xcresult --format json
 - Delete `.build/Results.xcresult` before rerunning; `xcodebuild` refuses to overwrite it.
 
 ## 5. Launch and look
+
+Skip this step when building or testing a Swift package or library target that produces no `.app` bundle.
 
 ```bash
 xcrun simctl boot "$UDID" 2>/dev/null || true

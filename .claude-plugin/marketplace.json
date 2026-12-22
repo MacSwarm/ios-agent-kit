@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "macswarm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": {
     "name": "Macswarm",
     "email": "info@macswarm.com"
   },
   "metadata": {
     "description": "Skills from Macswarm for coding agents that build and test iOS apps on a Mac.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
